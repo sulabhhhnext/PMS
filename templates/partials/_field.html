@@ -1,0 +1,14 @@
+{# Renders one form field with its label, errors and help text. Optional: col="col-md-4" #}
+<div class="{% if col %}{{ col }}{% elif field.widget_type == 'textarea' %}col-12{% else %}col-md-6{% endif %}">
+  {% if field.widget_type == 'checkbox' %}
+    <div class="form-check">
+      {{ field }}
+      <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+</div>

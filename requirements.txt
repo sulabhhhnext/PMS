@@ -1,0 +1,5 @@
+Django>=5.2,<6
+mysqlclient>=2.2
+Pillow>=10.0
+python-dotenv>=1.0
+# If mysqlclient will not install on your computer, remove it and install instead:  PyMySQL>=1.1  cryptography

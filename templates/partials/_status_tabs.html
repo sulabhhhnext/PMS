@@ -1,0 +1,8 @@
+{# The "All · Pending · Approved …" pills. Needs: tabs, q. Keeps the search text. #}
+<div class="status-tabs" role="tablist" aria-label="Filter by status">
+  {% for tab in tabs %}
+    <a class="status-tab {% if tab.active %}active{% endif %}" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}{% if tab.value %}status={{ tab.value }}{% endif %}">
+      {{ tab.label }} <span class="count">{{ tab.count }}</span>
+    </a>
+  {% endfor %}
+</div>

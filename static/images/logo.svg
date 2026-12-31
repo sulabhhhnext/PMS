@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Prison Management System logo">
+  <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#1d5fc4" stroke-width="6"/>
+  <g stroke="#1d5fc4" stroke-width="4" stroke-linecap="round">
+    <line x1="50" y1="50" x2="10.5" y2="27.2"/>
+    <line x1="50" y1="50" x2="89.5" y2="27.2"/>
+    <line x1="50" y1="50" x2="50" y2="95.6"/>
+  </g>
+  <g fill="#1d5fc4" font-family="Roboto, Arial, sans-serif" font-weight="700" font-size="25" text-anchor="middle">
+    <text x="50" y="38">P</text>
+    <text x="30" y="77">M</text>
+    <text x="70" y="77">S</text>
+  </g>
+</svg>

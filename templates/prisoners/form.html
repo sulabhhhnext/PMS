@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">{{ title }}</h1>
+  <a href="{% if prisoner %}{% url 'prisoners:detail' prisoner.pk %}{% else %}{% url 'prisoners:list' %}{% endif %}" class="btn btn-outline-light-blue"><i class="bi bi-arrow-left"></i>Cancel</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" data-validate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+  {% endif %}
+  {% if form.errors %}
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle me-1"></i>Some information needs your attention. Check the fields marked in red below.</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <section class="pms-card form-section">
+        <h2 class="card-title">Photo</h2>
+        <div class="photo-drop">
+          <div class="photo-preview {% if form.instance.photo %}has-image{% endif %}" id="photoPreview">
+            {% if form.instance.photo %}<img src="{{ form.instance.photo.url }}" alt="Current photo" style="width:100%;height:100%;object-fit:cover">{% else %}<i class="bi bi-person-bounding-box"></i>{% endif %}
+          </div>
+          <div class="w-100">
+            {{ form.photo }}
+            {% for error in form.photo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            <div class="form-text">{{ form.photo.help_text }}</div>
+          </div>
+          {% if form.instance.photo %}
+          <div class="form-check w-100">
+            {{ form.remove_photo }}
+            <label class="form-check-label" for="id_remove_photo">{{ form.remove_photo.label }}</label>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-9">
+      <section class="pms-card form-section">
+        <h2 class="card-title">Personal information</h2>
+        <div class="row g-3">
+          {% include 'partials/_field.html' with field=form.prisoner_id col='col-md-4' %}
+          {% include 'partials/_field.html' with field=form.first_name col='col-md-4' %}
+          {% include 'partials/_field.html' with field=form.last_name col='col-md-4' %}
+          {% include 'partials/_field.html' with field=form.date_of_birth col='col-md-4' %}
+          {% include 'partials/_field.html' with field=form.gender col='col-md-4' %}
+          {% include 'partials/_field.html' with field=form.phone_number col='col-md-4' %}
+          {% include 'partials/_field.html' with field=form.address col='col-12' %}
+        </div>
+      </section>
+
+      <section class="pms-card form-section">
+        <h2 class="card-title">Emergency contact</h2>
+        <div class="row g-3">
+          {% include 'partials/_field.html' with field=form.emergency_contact_name col='col-md-6' %}
+          {% include 'partials/_field.html' with field=form.emergency_contact_phone col='col-md-6' %}
+        </div>
+      </section>
+
+      <section class="pms-card form-section">
+        <h2 class="card-title">Offence and sentence</h2>
+        <div class="row g-3">
+          {% include 'partials/_field.html' with field=form.offence col='col-md-12' %}
+          {% include 'partials/_field.html' with field=form.sentence_start col='col-md-6' %}
+          {% include 'partials/_field.html' with field=form.sentence_end col='col-md-6' %}
+        </div>
+      </section>
+
+      <section class="pms-card form-section">
+        <h2 class="card-title">Custody</h2>
+        <div class="row g-3">
+          {% include 'partials/_field.html' with field=form.status col='col-md-6' %}
+          {% include 'partials/_field.html' with field=form.cell_block col='col-md-6' %}
+          {% include 'partials/_field.html' with field=form.admission_date col='col-md-6' %}
+          {% include 'partials/_field.html' with field=form.release_date col='col-md-6' %}
+          {% include 'partials/_field.html' with field=form.notes col='col-12' %}
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a href="{% if prisoner %}{% url 'prisoners:detail' prisoner.pk %}{% else %}{% url 'prisoners:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i>{% if prisoner %}Save changes{% else %}Save prisoner{% endif %}</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Prisoners{% endblock %}
+
+{% block content %}
+<h1 class="page-title mb-4">Prisoners List</h1>
+
+<form method="get" id="filterForm" role="search">
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by ID or name" aria-label="Search by ID or name">
+    </div>
+    <button type="button" class="btn btn-outline-light-blue" data-bs-toggle="collapse" data-bs-target="#filters" aria-expanded="{% if has_filters %}true{% else %}false{% endif %}" aria-controls="filters">
+      <i class="bi bi-funnel"></i>Filters{% if has_filters %} <span class="badge text-bg-primary rounded-pill ms-1">on</span>{% endif %}
+    </button>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>Search</button>
+    <a href="{% url 'prisoners:add' %}" class="btn btn-primary ms-auto"><i class="bi bi-plus-lg"></i>Add Prisoner</a>
+  </div>
+
+  <div class="collapse {% if has_filters %}show{% endif %}" id="filters">
+    <div class="pms-card filter-panel">
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <label class="form-label" for="f-gender">Gender</label>
+          <select class="form-select" name="gender" id="f-gender" data-autosubmit>
+            <option value="">All genders</option>
+            {% for value, label in gender_choices %}<option value="{{ value }}" {% if gender == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label" for="f-status">Status</label>
+          <select class="form-select" name="status" id="f-status" data-autosubmit>
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label" for="f-offence">Offence</label>
+          <select class="form-select" name="offence" id="f-offence" data-autosubmit>
+            <option value="">All offences</option>
+            {% for o in offences %}<option value="{{ o }}" {% if offence == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label" for="f-block">Cell / block</label>
+          <select class="form-select" name="cell_block" id="f-block" data-autosubmit>
+            <option value="">All cells and blocks</option>
+            {% for b in cell_blocks %}<option value="{{ b }}" {% if cell_block == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="pms-card">
+  <div class="table-wrap">
+    <table class="pms-table">
+      <thead>
+        <tr>
+          <th class="col-check"><span class="visually-hidden">Select</span></th>
+          <th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Offence</th>
+          <th>Sentence Date</th><th>Discharge Date</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td class="col-check"><input type="checkbox" class="form-check-input row-select" aria-label="Select {{ p.full_name }}" data-detail-url="{% url 'prisoners:detail' p.pk %}"></td>
+          <td>{{ p.prisoner_id }}</td>
+          <td>
+            <div class="name-cell">
+              {% if p.photo %}<img class="avatar" src="{{ p.photo.url }}" alt="" loading="lazy">{% else %}<span class="avatar" aria-hidden="true">{{ p.initials }}</span>{% endif %}
+              <a href="{% url 'prisoners:detail' p.pk %}" class="text-decoration-none text-reset">{{ p.full_name }}</a>
+            </div>
+          </td>
+          <td>{{ p.age }}</td>
+          <td>{{ p.get_gender_display }}</td>
+          <td>{{ p.offence }}</td>
+          <td>{{ p.sentence_start|date:"Y-m-d" }}</td>
+          <td>{{ p.sentence_end|date:"Y-m-d" }}</td>
+          <td><span class="badge-soft {{ p.badge_class }}">{{ p.get_status_display }}</span></td>
+          <td>
+            <div class="actions">
+              <a href="{% url 'prisoners:detail' p.pk %}" class="icon-btn" title="View details" aria-label="View {{ p.full_name }}"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'prisoners:edit' p.pk %}" class="icon-btn" title="Edit" aria-label="Edit {{ p.full_name }}"><i class="bi bi-pencil-fill"></i></a>
+              <a href="{% url 'prisoners:delete' p.pk %}" class="icon-btn danger" title="Delete" aria-label="Delete {{ p.full_name }}"
+                 data-delete-url="{% url 'prisoners:delete' p.pk %}" data-delete-name="{{ p.full_name }} ({{ p.prisoner_id }})"
+                 data-delete-extra="This will also delete their visit, medical and complaint records."><i class="bi bi-trash-fill"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="empty-state">
+          <i class="bi bi-person-x"></i>
+          {% if has_search %}<strong>No prisoners match your search</strong>Try a different name or ID, or <a href="{% url 'prisoners:list' %}">clear the search</a>.
+          {% else %}<strong>No prisoners yet</strong>Use “Add Prisoner” to create the first record.{% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'partials/_pagination.html' %}
+
+<div class="pager-actions">
+  <a href="{% url 'prisoners:list' %}" class="btn btn-outline-light-blue">Reset</a>
+  <a id="viewDetailsBtn" class="btn btn-light-blue disabled" role="button" aria-disabled="true">View Details</a>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}{{ prisoner.full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Prisoner Details</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'prisoners:list' %}" class="btn btn-outline-light-blue"><i class="bi bi-arrow-left"></i>Back to list</a>
+    <a href="{% url 'prisoners:edit' prisoner.pk %}" class="btn btn-primary"><i class="bi bi-pencil-fill"></i>Edit</a>
+    <button type="button" class="btn btn-outline-danger" data-delete-url="{% url 'prisoners:delete' prisoner.pk %}"
+            data-delete-name="{{ prisoner.full_name }} ({{ prisoner.prisoner_id }})"
+            data-delete-extra="This will also delete their visit, medical and complaint records."><i class="bi bi-trash-fill"></i>Delete</button>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <aside class="pms-card profile-card">
+    {% if prisoner.photo %}
+      <img class="profile-photo" src="{{ prisoner.photo.url }}" alt="Photo of {{ prisoner.full_name }}">
+    {% else %}
+      <div class="profile-photo" aria-hidden="true">{{ prisoner.initials }}</div>
+    {% endif %}
+    <h2 class="profile-name">{{ prisoner.full_name }}</h2>
+    <p class="profile-id">{{ prisoner.prisoner_id }}</p>
+    <span class="badge-soft {{ prisoner.badge_class }}">{{ prisoner.get_status_display }}</span>
+
+    <hr class="my-4">
+    <div class="text-start">
+      <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Sentence served</span><strong>{{ prisoner.sentence_progress }}%</strong></div>
+      <div class="progress progress-slim" role="progressbar" aria-label="Sentence served" aria-valuenow="{{ prisoner.sentence_progress }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ prisoner.sentence_progress }}%"></div>
+      </div>
+      <p class="small text-muted mt-2 mb-0">
+        {% if prisoner.status == 'RELEASED' %}Released on {{ prisoner.release_date|date:"j M Y" }}.
+        {% else %}{{ prisoner.days_remaining }} day{{ prisoner.days_remaining|pluralize }} remaining.{% endif %}
+      </p>
+    </div>
+  </aside>
+
+  <div class="detail-stack">
+    <section class="pms-card">
+      <h2 class="card-title">Personal information</h2>
+      <dl class="info-grid">
+        <div><dt>Full name</dt><dd>{{ prisoner.full_name }}</dd></div>
+        <div><dt>Prisoner ID</dt><dd>{{ prisoner.prisoner_id }}</dd></div>
+        <div><dt>Age</dt><dd>{{ prisoner.age }} years</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ prisoner.date_of_birth|date:"j M Y" }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ prisoner.get_gender_display }}</dd></div>
+        <div><dt>Phone number</dt><dd>{{ prisoner.phone_number|default:"—" }}</dd></div>
+        <div class="full"><dt>Address</dt><dd>{{ prisoner.address|default:"—" }}</dd></div>
+        <div><dt>Emergency contact</dt><dd>{{ prisoner.emergency_contact_name }}</dd></div>
+        <div><dt>Emergency contact phone</dt><dd>{{ prisoner.emergency_contact_phone }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="pms-card">
+      <h2 class="card-title">Offence and custody</h2>
+      <dl class="info-grid">
+        <div class="full"><dt>Offence</dt><dd>{{ prisoner.offence }}</dd></div>
+        <div><dt>Sentence start</dt><dd>{{ prisoner.sentence_start|date:"j M Y" }}</dd></div>
+        <div><dt>Expected release</dt><dd>{{ prisoner.sentence_end|date:"j M Y" }}</dd></div>
+        <div><dt>Sentence length</dt><dd>{{ prisoner.sentence_length }}</dd></div>
+        <div><dt>Current status</dt><dd>{{ prisoner.get_status_display }}</dd></div>
+        <div><dt>Cell / block</dt><dd>{{ prisoner.cell_block }}</dd></div>
+        <div><dt>Admission date</dt><dd>{{ prisoner.admission_date|date:"j M Y" }}</dd></div>
+        <div><dt>Actual release date</dt><dd>{{ prisoner.release_date|date:"j M Y"|default:"—" }}</dd></div>
+        <div class="full"><dt>Additional notes</dt><dd class="prose">{{ prisoner.notes|default:"—" }}</dd></div>
+      </dl>
+    </section>
+
+    <div class="row g-3">
+      <div class="col-xl-4">
+        <section class="pms-card h-100">
+          <h2 class="card-title">Visit requests</h2>
+          <ul class="mini-list">
+            {% for v in visits %}<li><span>{{ v.visitor_name }}<br><small class="text-muted">{{ v.requested_date|date:"j M Y" }}</small></span><span class="badge-soft {{ v.badge_class }}">{{ v.get_status_display }}</span></li>
+            {% empty %}<li class="text-muted">No visit requests.</li>{% endfor %}
+          </ul>
+        </section>
+      </div>
+      <div class="col-xl-4">
+        <section class="pms-card h-100">
+          <h2 class="card-title">Medical requests</h2>
+          <ul class="mini-list">
+            {% for m in medical_requests %}<li><span>{{ m.medical_issue|truncatechars:28 }}<br><small class="text-muted">{{ m.request_date|date:"j M Y" }}</small></span><span class="badge-soft {{ m.badge_class }}">{{ m.get_status_display }}</span></li>
+            {% empty %}<li class="text-muted">No medical requests.</li>{% endfor %}
+          </ul>
+        </section>
+      </div>
+      <div class="col-xl-4">
+        <section class="pms-card h-100">
+          <h2 class="card-title">Complaints</h2>
+          <ul class="mini-list">
+            {% for c in complaints %}<li><a href="{{ c.get_absolute_url }}" class="text-decoration-none">{{ c.complaint_id }}<br><small class="text-muted">{{ c.get_complaint_type_display }}</small></a><span class="badge-soft {{ c.badge_class }}">{{ c.get_status_display }}</span></li>
+            {% empty %}<li class="text-muted">No complaints.</li>{% endfor %}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

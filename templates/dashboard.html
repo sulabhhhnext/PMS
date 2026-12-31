@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">{{ today|date:"l, j F Y" }}</p>
+  </div>
+  <a href="{% url 'prisoners:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Add Prisoner</a>
+</div>
+
+<div class="stat-grid">
+  {% for s in stats %}
+  <a href="{{ s.url }}" class="pms-card stat-card">
+    <span class="stat-icon tone-{{ s.tone }}"><i class="bi {{ s.icon }}"></i></span>
+    <span>
+      <span class="stat-value d-block">{{ s.value }}</span>
+      <span class="stat-label">{{ s.label }}</span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="dash-grid">
+  <section class="pms-card">
+    <h2 class="card-title">Recent activity</h2>
+    <ul class="feed">
+      {% for e in events %}
+      <li>
+        <a href="{{ e.url }}">
+          <span class="feed-icon tone-{{ e.tone }}"><i class="bi {{ e.icon }}"></i></span>
+          <span>
+            <span class="feed-text d-block">{{ e.text }}</span>
+            <span class="feed-time">{{ e.when|timesince }} ago</span>
+          </span>
+        </a>
+      </li>
+      {% empty %}
+      <li class="text-muted py-3">Nothing has happened yet. New prisoners and requests will show up here.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <div class="dash-stack">
+    <section class="pms-card">
+      <h2 class="card-title">Prisoners by status</h2>
+      {% for row in status_breakdown %}
+      <div class="bar-row">
+        <div class="bar-label"><span>{{ row.label }}</span><strong>{{ row.value }}</strong></div>
+        <div class="bar-track" role="img" aria-label="{{ row.label }}: {{ row.percent }} percent"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="pms-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="card-title mb-0">Next duties</h2>
+        <a href="{% url 'duties:list' %}" class="small text-decoration-none">Open schedule</a>
+      </div>
+      {% for d in next_duties %}
+      <div class="mini-duty">
+        <div class="mini-date"><b>{{ d.date|date:"j" }}</b><small>{{ d.date|date:"M" }}</small></div>
+        <div>
+          <div class="fw-medium">{{ d.staff_name }}</div>
+          <div class="small text-muted">{{ d.duty_type }} · {{ d.start_time|time:"H:i" }}–{{ d.end_time|time:"H:i" }} · {{ d.location }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted mb-0">No upcoming duties are scheduled.</p>
+      {% endfor %}
+    </section>
+
+    <!-- {% if pending_complaints %}
+    <a href="{% url 'complaints:list' %}?status=PENDING" class="pms-card stat-card">
+      <span class="stat-icon tone-violet"><i class="bi bi-chat-left-text"></i></span>
+      <span><span class="fw-medium d-block">{{ pending_complaints }} complaint{{ pending_complaints|pluralize }} waiting for a response</span><span class="small text-muted">Open the complaints list</span></span>
+    </a>
+    {% endif %} -->
+  </div>
+</div>
+{% endblock %}

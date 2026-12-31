@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access denied</title>
+<link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}"><link rel="stylesheet" href="{% static 'css/pms.css' %}"></head>
+<body><main class="error-page"><div>
+  <div class="code">403</div>
+  <h1 class="h4 mt-2">Access denied</h1>
+  <p class="text-muted">Your account does not have administrator access to this system.</p>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Sign out</button></form>
+</div></main></body></html>

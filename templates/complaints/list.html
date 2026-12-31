@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Complaints{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Complaints</h1>
+  <a href="{% url 'complaints:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Add Complaint</a>
+</div>
+
+<form method="get" class="toolbar" role="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by complaint ID, prisoner or text" aria-label="Search complaints">
+  </div>
+  <select name="type" class="form-select w-auto" aria-label="Filter by type" data-autosubmit>
+    <option value="">All types</option>
+    {% for value, label in type_choices %}<option value="{{ value }}" {% if type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>Search</button>
+  {% if q or status or type %}<a href="{% url 'complaints:list' %}" class="btn btn-outline-light-blue">Reset</a>{% endif %}
+</form>
+
+{% include 'partials/_status_tabs.html' %}
+
+<div class="pms-card">
+  <div class="table-wrap">
+    <table class="pms-table">
+      <thead><tr>
+        <th>ID</th><th>Prisoner</th><th>Type</th><th>Description</th><th>Submitted</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+        {% for c in page_obj %}
+        <tr>
+          <td>{{ c.complaint_id }}</td>
+          <td><a href="{{ c.prisoner.get_absolute_url }}" class="text-decoration-none text-reset">{{ c.prisoner.full_name }}</a><br><small class="text-muted fw-normal">{{ c.prisoner.prisoner_id }}</small></td>
+          <td class="plain">{{ c.get_complaint_type_display }}</td>
+          <td class="plain"><div class="text-clip" title="{{ c.description }}">{{ c.description }}</div></td>
+          <td>{{ c.date_submitted|date:"Y-m-d" }}</td>
+          <td><span class="badge-soft {{ c.badge_class }}">{{ c.get_status_display }}</span></td>
+          <td>
+            <div class="actions">
+              <a href="{% url 'complaints:detail' c.pk %}" class="icon-btn" title="View and respond" aria-label="View complaint {{ c.complaint_id }}"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'complaints:edit' c.pk %}" class="icon-btn" title="Edit" aria-label="Edit complaint {{ c.complaint_id }}"><i class="bi bi-pencil-fill"></i></a>
+              <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete complaint {{ c.complaint_id }}"
+                      data-delete-url="{% url 'complaints:delete' c.pk %}" data-delete-name="complaint {{ c.complaint_id }}" data-delete-next="{{ request.get_full_path }}"><i class="bi bi-trash-fill"></i></button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-chat-left-text"></i>
+          {% if q or status or type %}<strong>No complaints match</strong>Try another search or <a href="{% url 'complaints:list' %}">show all complaints</a>.
+          {% else %}<strong>No complaints yet</strong>Complaints you record will appear here.{% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

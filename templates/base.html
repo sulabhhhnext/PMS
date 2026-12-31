@@ -1,0 +1,95 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Prison Management System</title>
+  <link rel="icon" href="{% static 'images/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pms.css' %}">
+</head>
+<body>
+{% with section=request.resolver_match.namespace page=request.resolver_match.url_name %}
+  <aside class="pms-sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <a href="{% url 'dashboard' %}" aria-label="Prison Management System home"><img src="{% static 'images/logo.svg' %}" alt="PMS logo"></a>
+    </div>
+
+    <ul class="side-nav">
+      <li><a class="side-link {% if page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a></li>
+      <li><a class="side-link {% if section == 'prisoners' %}active{% endif %}" href="{% url 'prisoners:list' %}" {% if section == 'prisoners' %}aria-current="page"{% endif %}><i class="bi bi-person"></i><span>Prisoners</span></a></li>
+      <li><a class="side-link {% if section == 'complaints' %}active{% endif %}" href="{% url 'complaints:list' %}" {% if section == 'complaints' %}aria-current="page"{% endif %}><i class="bi bi-chat-left-text"></i><span>View Complaints</span></a></li>
+      <li><a class="side-link {% if section == 'medical' %}active{% endif %}" href="{% url 'medical:list' %}" {% if section == 'medical' %}aria-current="page"{% endif %}><i class="bi bi-bag-plus"></i><span>Manage Medical Requests</span></a></li>
+      <li><a class="side-link {% if section == 'visits' %}active{% endif %}" href="{% url 'visits:list' %}" {% if section == 'visits' %}aria-current="page"{% endif %}><i class="bi bi-people"></i><span>Manage Visit Requests</span></a></li>
+      <li><a class="side-link {% if section == 'duties' %}active{% endif %}" href="{% url 'duties:list' %}" {% if section == 'duties' %}aria-current="page"{% endif %}><i class="bi bi-clock"></i><span>Schedule Duties</span></a></li>
+    </ul>
+
+    <div class="side-foot">
+      <div class="side-user">
+        <strong>{{ request.user.get_full_name|default:request.user.get_username }}</strong>
+        <span>Administrator</span>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+      </form>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="pms-main">
+    <header class="mobile-bar">
+      <button class="btn btn-outline-light-blue btn-icon-only" id="sidebarOpen" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list fs-5"></i></button>
+      <img src="{% static 'images/logo.svg' %}" alt="">
+      <strong>Prison Management System</strong>
+    </header>
+    <main class="pms-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% endwith %}
+
+  {# Notifications from Django's messages framework #}
+  {% if messages %}
+  <div class="toast-stack" aria-live="polite">
+    {% for message in messages %}
+    <div class="toast t-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %}" role="status" aria-atomic="true">
+      <div class="toast-body">
+        <i class="bi {% if message.level_tag == 'success' %}bi-check-circle-fill{% elif message.level_tag == 'error' %}bi-x-circle-fill{% elif message.level_tag == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+        <span class="flex-grow-1">{{ message }}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# One shared "Are you sure?" dialog used by every delete button #}
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm-down">
+      <div class="modal-content">
+        <form method="post" id="deleteForm" action="">
+          {% csrf_token %}
+          <input type="hidden" name="next" id="deleteNext" value="">
+          <div class="modal-body text-center p-4">
+            <div class="modal-icon"><i class="bi bi-trash3"></i></div>
+            <h2 class="h5 fw-bold" id="deleteTitle">Delete this record?</h2>
+            <p class="mb-2">Are you sure you want to delete <strong id="deleteName">this record</strong>?</p>
+            <p class="small text-muted mb-0 d-none" id="deleteExtra"></p>
+            <p class="small text-muted mt-2 mb-0">This action cannot be undone.</p>
+          </div>
+          <div class="modal-footer justify-content-center border-0 pt-0 pb-4 gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i>Yes, delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/pms.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

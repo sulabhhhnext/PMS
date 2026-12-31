@@ -1,0 +1,29 @@
+{# Previous · 1 2 3 … 8 9 10 · Next. Needs: page_obj, page_range, ellipsis, querystring #}
+{% if page_obj.paginator.count %}
+<nav class="pager" aria-label="Pagination">
+  {% if page_obj.has_previous %}
+    <a class="btn btn-prev" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left"></i>Previous</a>
+  {% else %}
+    <span class="btn btn-prev disabled" aria-disabled="true"><i class="bi bi-arrow-left"></i>Previous</span>
+  {% endif %}
+
+  <div class="pager-pages">
+    {% for num in page_range %}
+      {% if num == ellipsis %}
+        <span class="page-num gap" aria-hidden="true">…</span>
+      {% elif num == page_obj.number %}
+        <span class="page-num active" aria-current="page">{{ num }}</span>
+      {% else %}
+        <a class="page-num" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ num }}" aria-label="Page {{ num }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_next %}
+    <a class="btn btn-light-blue" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next<i class="bi bi-arrow-right ms-1 me-0"></i></a>
+  {% else %}
+    <span class="btn btn-light-blue disabled" aria-disabled="true">Next<i class="bi bi-arrow-right ms-1 me-0"></i></span>
+  {% endif %}
+</nav>
+<p class="pager-info">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</p>
+{% endif %}

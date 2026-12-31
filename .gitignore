@@ -1,0 +1,7 @@
+venv/
+.env
+media/*
+!media/.gitkeep
+staticfiles/
+__pycache__/
+*.pyc

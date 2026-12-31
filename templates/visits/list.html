@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Visit Requests{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Manage Visit Requests</h1>
+  <a href="{% url 'visits:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Add Visit Request</a>
+</div>
+
+<form method="get" class="toolbar" role="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by visitor or prisoner" aria-label="Search visit requests">
+  </div>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>Search</button>
+  {% if q or status %}<a href="{% url 'visits:list' %}" class="btn btn-outline-light-blue">Reset</a>{% endif %}
+</form>
+
+{% include 'partials/_status_tabs.html' %}
+
+<div class="pms-card">
+  <div class="table-wrap">
+    <table class="pms-table">
+      <thead><tr>
+        <th>Visitor</th><th>Prisoner</th><th>Relationship</th><th>Date</th><th>Time</th><th>Purpose</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+        {% for v in page_obj %}
+        <tr>
+          <td>{{ v.visitor_name }}<br><small class="text-muted fw-normal">{{ v.visitor_phone }}</small></td>
+          <td><a href="{{ v.prisoner.get_absolute_url }}" class="text-decoration-none text-reset">{{ v.prisoner.full_name }}</a><br><small class="text-muted fw-normal">{{ v.prisoner.prisoner_id }}</small></td>
+          <td class="plain">{{ v.relationship }}</td>
+          <td>{{ v.requested_date|date:"Y-m-d" }}</td>
+          <td>{{ v.requested_time|time:"H:i" }}</td>
+          <td class="plain"><div class="text-clip" title="{{ v.purpose }}">{{ v.purpose }}</div>{% if v.admin_notes %}<small class="text-muted"><i class="bi bi-sticky"></i> {{ v.admin_notes|truncatechars:40 }}</small>{% endif %}</td>
+          <td><span class="badge-soft {{ v.badge_class }}">{{ v.get_status_display }}</span></td>
+          <td>
+            <div class="actions">
+              <form method="post" action="{% url 'visits:set_status' v.pk 'APPROVED' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="icon-btn success" title="Approve" aria-label="Approve visit by {{ v.visitor_name }}" {% if v.status == 'APPROVED' or v.status == 'COMPLETED' %}disabled style="opacity:.35"{% endif %}><i class="bi bi-check-circle"></i></button></form>
+              <form method="post" action="{% url 'visits:set_status' v.pk 'REJECTED' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="icon-btn danger" title="Reject" aria-label="Reject visit by {{ v.visitor_name }}" {% if v.status == 'REJECTED' or v.status == 'COMPLETED' %}disabled style="opacity:.35"{% endif %}><i class="bi bi-x-circle"></i></button></form>
+              {% if v.status == 'APPROVED' %}
+              <form method="post" action="{% url 'visits:set_status' v.pk 'COMPLETED' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="icon-btn" title="Mark as completed" aria-label="Mark visit by {{ v.visitor_name }} as completed"><i class="bi bi-flag"></i></button></form>
+              {% endif %}
+              <a href="{% url 'visits:edit' v.pk %}" class="icon-btn" title="Edit" aria-label="Edit visit by {{ v.visitor_name }}"><i class="bi bi-pencil-fill"></i></a>
+              <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete visit by {{ v.visitor_name }}"
+                      data-delete-url="{% url 'visits:delete' v.pk %}" data-delete-name="the visit request from {{ v.visitor_name }}" data-delete-next="{{ request.get_full_path }}"><i class="bi bi-trash-fill"></i></button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty-state"><i class="bi bi-people"></i>
+          {% if q or status %}<strong>No visit requests match</strong>Try another search or <a href="{% url 'visits:list' %}">show all requests</a>.
+          {% else %}<strong>No visit requests yet</strong>Use “Add Visit Request” to record the first one.{% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

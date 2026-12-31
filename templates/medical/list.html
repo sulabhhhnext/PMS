@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Medical Requests{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Manage Medical Requests</h1>
+  <a href="{% url 'medical:add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Add Medical Request</a>
+</div>
+
+<form method="get" class="toolbar" role="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by prisoner, issue or staff" aria-label="Search medical requests">
+  </div>
+  <select name="priority" class="form-select w-auto" aria-label="Filter by priority" data-autosubmit>
+    <option value="">All priorities</option>
+    {% for value, label in priority_choices %}<option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>Search</button>
+  {% if q or status or priority %}<a href="{% url 'medical:list' %}" class="btn btn-outline-light-blue">Reset</a>{% endif %}
+</form>
+
+{% include 'partials/_status_tabs.html' %}
+
+<div class="pms-card">
+  <div class="table-wrap">
+    <table class="pms-table">
+      <thead><tr>
+        <th>Prisoner</th><th>Date</th><th>Medical issue</th><th>Priority</th><th>Doctor / staff</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+        {% for m in page_obj %}
+        <tr>
+          <td><a href="{{ m.prisoner.get_absolute_url }}" class="text-decoration-none text-reset">{{ m.prisoner.full_name }}</a><br><small class="text-muted fw-normal">{{ m.prisoner.prisoner_id }}</small></td>
+          <td>{{ m.request_date|date:"Y-m-d" }}</td>
+          <td class="plain"><div class="text-clip" title="{{ m.medical_issue }}">{{ m.medical_issue }}</div>{% if m.notes %}<small class="text-muted"><i class="bi bi-sticky"></i> {{ m.notes|truncatechars:40 }}</small>{% endif %}</td>
+          <td><span class="badge-soft {{ m.priority_class }}">{{ m.get_priority_display }}</span></td>
+          <td class="plain">{{ m.assigned_staff|default:"Not assigned" }}</td>
+          <td><span class="badge-soft {{ m.badge_class }}">{{ m.get_status_display }}</span></td>
+          <td>
+            <div class="actions">
+              {% if m.status == 'PENDING' %}
+              <form method="post" action="{% url 'medical:set_status' m.pk 'IN_PROGRESS' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn btn-sm btn-outline-light-blue py-1 px-2" title="Start treatment">Start</button></form>
+              {% endif %}
+              {% if m.status != 'COMPLETED' %}
+              <form method="post" action="{% url 'medical:set_status' m.pk 'COMPLETED' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="icon-btn success" title="Mark as completed" aria-label="Mark request for {{ m.prisoner.full_name }} as completed"><i class="bi bi-check-circle"></i></button></form>
+              {% else %}
+              <form method="post" action="{% url 'medical:set_status' m.pk 'IN_PROGRESS' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="icon-btn" title="Re-open" aria-label="Re-open request for {{ m.prisoner.full_name }}"><i class="bi bi-arrow-counterclockwise"></i></button></form>
+              {% endif %}
+              <a href="{% url 'medical:edit' m.pk %}" class="icon-btn" title="Edit" aria-label="Edit request for {{ m.prisoner.full_name }}"><i class="bi bi-pencil-fill"></i></a>
+              <button type="button" class="icon-btn danger" title="Delete" aria-label="Delete request for {{ m.prisoner.full_name }}"
+                      data-delete-url="{% url 'medical:delete' m.pk %}" data-delete-name="the medical request for {{ m.prisoner.full_name }}" data-delete-next="{{ request.get_full_path }}"><i class="bi bi-trash-fill"></i></button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-bag-plus"></i>
+          {% if q or status or priority %}<strong>No medical requests match</strong>Try another search or <a href="{% url 'medical:list' %}">show all requests</a>.
+          {% else %}<strong>No medical requests yet</strong>Use “Add Medical Request” to record the first one.{% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

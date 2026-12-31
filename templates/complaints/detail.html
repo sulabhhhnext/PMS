@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Complaint {{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Complaint {{ complaint.complaint_id }}</h1>
+    <p class="page-sub">Submitted {{ complaint.date_submitted|date:"j M Y" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'complaints:list' %}" class="btn btn-outline-light-blue"><i class="bi bi-arrow-left"></i>Back to list</a>
+    <a href="{% url 'complaints:edit' complaint.pk %}" class="btn btn-outline-light-blue"><i class="bi bi-pencil-fill"></i>Edit details</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="pms-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <h2 class="card-title mb-0">Complaint</h2>
+        <span class="badge-soft {{ complaint.badge_class }}">{{ complaint.get_status_display }}</span>
+      </div>
+      <dl class="info-grid mb-3">
+        <div><dt>Prisoner</dt><dd><a href="{{ complaint.prisoner.get_absolute_url }}" class="text-decoration-none">{{ complaint.prisoner.full_name }}</a> ({{ complaint.prisoner.prisoner_id }})</dd></div>
+        <div><dt>Type</dt><dd>{{ complaint.get_complaint_type_display }}</dd></div>
+      </dl>
+      <p class="text-muted small mb-1">Description</p>
+      <p class="prose mb-0">{{ complaint.description }}</p>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="pms-card">
+      <h2 class="card-title">Administrator response</h2>
+      <form method="post" data-validate>
+        {% csrf_token %}
+        <div class="row g-3">
+          {% include 'partials/_field.html' with field=form.status col='col-12' %}
+          {% include 'partials/_field.html' with field=form.admin_response col='col-12' %}
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i>Save response</button></div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
